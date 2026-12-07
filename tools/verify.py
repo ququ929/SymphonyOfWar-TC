@@ -20,8 +20,7 @@ from opencc import OpenCC
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "backup" / "ZH-original"
 DST = ROOT / "output" / "ZH"
-GAME = Path(r"D:\SteamLibrary\steamapps\common\SoW1 Project")
-FONT = GAME / "fonts" / "NotoSansSC-Regular.otf"
+FONT_REL = Path("fonts") / "NotoSansSC-Regular.otf"
 
 CTRL = re.compile(r"\\[A-Za-z]+(?:\[[^\]]*\])?|\\[^A-Za-z]")
 
@@ -32,13 +31,20 @@ def rows(path: Path) -> list[list[str]]:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) != 2:
+        print("用法：python tools/verify.py \"遊戲安裝資料夾\"（一般請直接用「安裝繁體中文.bat」）")
+        return 2
+    font = Path(sys.argv[1]) / FONT_REL
+    if not font.exists():
+        print(f"找不到遊戲字型：{font}")
+        return 2
     errors: list[str] = []
     src_files = sorted(p.relative_to(SRC) for p in SRC.rglob("*.csv"))
     dst_files = sorted(p.relative_to(DST) for p in DST.rglob("*.csv"))
     if src_files != dst_files:
         errors.append(f"檔案清單不一致：缺少 {set(src_files) - set(dst_files)}，多出 {set(dst_files) - set(src_files)}")
 
-    cmap = set(TTFont(FONT, fontNumber=0)["cmap"].getBestCmap())
+    cmap = set(TTFont(font, fontNumber=0)["cmap"].getBestCmap())
     s2tw = OpenCC("s2tw")  # 以台灣標準字形判斷殘留簡體字
     missing_glyph: Counter[str] = Counter()
     leftover: Counter[str] = Counter()

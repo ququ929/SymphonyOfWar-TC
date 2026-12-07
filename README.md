@@ -3,55 +3,47 @@
 把《Symphony of War: The Nephilim Saga》（Steam AppID 1488200）的官方簡體中文翻譯，轉換成繁體中文（台灣用語）。
 
 遊戲是 RPG Maker VX Ace（mkxp），翻譯放在外部 CSV：`Data\Translations\ZH\YAML\*.csv`。
-本工具只轉換這些 CSV，不修改遊戲程式和字型；內建的 `NotoSansSC` 已涵蓋繁體字。
+本工具只轉換這些 CSV，不修改遊戲程式、圖片和字型；內建的 `NotoSansSC` 已涵蓋繁體字。
+轉換用的是你自己遊戲裡的官方簡中，工具本身不含任何遊戲文字。
 
-## 使用方式
+## 快速開始
 
-第一次使用先建立 Python 環境：
+1. 安裝 [Python](https://www.python.org/downloads/) 3.9 以上版本。安裝時記得勾選「Add python.exe to PATH」。
+2. 雙擊 **`安裝繁體中文.bat`**。
+3. 進入遊戲，把語言選成中文。
 
-```powershell
-python -m venv .venv
-```
+工具會自動完成以下步驟：
 
-```powershell
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+1. 從 Steam 找出遊戲的安裝位置。
+2. 第一次執行時建立 Python 環境，並安裝 OpenCC。
+3. 備份官方簡中到 `backup\`。
+4. 轉換成繁中，輸出到 `output\`。
+5. 驗證轉換結果。
+6. 安裝到遊戲。
 
-轉換、驗證、安裝：
+驗證沒有通過時，工具會停下來，不會修改遊戲檔案。
 
-```powershell
-.venv\Scripts\python.exe tools\convert.py
-```
+想恢復簡中，雙擊 **`還原簡體中文.bat`** 即可；也可以在 Steam 對遊戲執行「驗證遊戲檔案完整性」。
 
-```powershell
-.venv\Scripts\python.exe tools\verify.py
-```
+### 找不到遊戲時
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\install.ps1
-```
-
-進入遊戲後，把語言選成中文，就會顯示繁體。
-
-還原成官方簡中：
+如果遊戲不是用 Steam 安裝，或自動偵測失敗，工具會請你貼上遊戲資料夾路徑。
+在 Steam 對遊戲按右鍵 →「管理」→「瀏覽本機檔案」，就能看到這個路徑。
+也可以在命令列直接指定：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\restore.ps1
+powershell -ExecutionPolicy Bypass -File tools\setup.ps1 -GameDir "E:\Steam\steamapps\common\SoW1 Project"
 ```
 
 ## 遊戲更新之後
 
-Steam 更新可能會蓋回簡中，或新增翻譯內容。依序執行：
+Steam 更新會把翻譯蓋回簡中。再雙擊一次 `安裝繁體中文.bat` 就好。
 
-1. 如果遊戲裡目前是繁中，先在 Steam 對遊戲執行「驗證遊戲檔案完整性」，還原成官方檔案。
-2. `tools\update-backup.ps1`：把新的官方簡中存成 `backup\ZH-original`。
-3. 重跑 `convert.py`、`verify.py`、`install.ps1`。
-
-`install.ps1` 會先檢查遊戲裡的翻譯檔是否與備份一致；如果不一致，就會停下來，不會用舊翻譯覆蓋新內容。
+如果新版的簡中有變動，工具會把舊備份改名保留，改用新版重新轉換。
 
 ## 修正錯字
 
-在遊戲裡看到轉錯的字，就把它補進 `tools\glossary.tsv`，然後重跑轉換：
+在遊戲裡看到轉錯的字，把它補進 `tools\glossary.tsv`，再執行一次 `安裝繁體中文.bat`：
 
 - `keep<TAB>簡體詞`：這個詞只換字形，不套用台灣用語。例如「的士」不會被轉成「計程車」。
 - `fix<TAB>錯字<TAB>正確字`：轉換後直接替換字串。
@@ -60,13 +52,17 @@ Steam 更新可能會蓋回簡中，或新增翻譯內容。依序執行：
 
 - 語言選單上的「简体中文」等字樣，以及畫在圖片上的文字，不在 CSV 裡，不會被轉換。
 - 字形是大陸寫法（NotoSansSC），只有少數字的筆畫細節與台灣標準字形不同。
+- 分享時請只分享本工具，不要分享 `backup\`、`output\` 裡的翻譯檔。那些是遊戲官方翻譯的內容。
 
 ## 檔案說明
 
 | 路徑 | 說明 |
 | --- | --- |
-| `tools/convert.py` | 轉換腳本：原版備份 → `output/ZH` |
+| `安裝繁體中文.bat` / `還原簡體中文.bat` | 一鍵安裝／還原 |
+| `tools/setup.ps1` | 一鍵流程：偵測 → 環境 → 備份 → 轉換 → 驗證 → 安裝 |
+| `tools/GamePath.ps1` | 從 Steam 自動找出遊戲位置，並判斷目前是簡中或繁中 |
+| `tools/convert.py` | 轉換腳本：簡中備份 → `output/ZH` |
 | `tools/verify.py` | 驗證列數、英文鍵、控制碼、字型缺字，並提醒疑似殘留的簡體字 |
 | `tools/glossary.tsv` | 修正詞彙表 |
-| `tools/install.ps1` / `restore.ps1` / `update-backup.ps1` | 安裝／還原／更新備份 |
-| `backup/`、`output/` | 遊戲翻譯檔（不納入版控） |
+| `tools/install.ps1` / `restore.ps1` / `update-backup.ps1` | 個別步驟：安裝／還原／更新備份（皆可加 `-GameDir`） |
+| `backup/`、`output/`、`.venv/` | 執行時產生，不納入版控 |
